@@ -75,8 +75,32 @@
         </div>
     </header>
 
+    <!-- الإحصائيات -->
+    <div class="container mx-auto px-4 pt-6">
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-center justify-between border-r-4 border-r-yellow-400">
+                <div>
+                    <p class="text-sm text-gray-500 font-medium mb-1">انتظار...</p>
+                    <p class="text-xl md:text-2xl font-bold text-gray-800">{{ waitingCount }}</p>
+                </div>
+                <div class="bg-yellow-50 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full">
+                    <span class="text-yellow-500 text-xl md:text-2xl">⏳</span>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-center justify-between border-r-4 border-r-green-500">
+                <div>
+                    <p class="text-sm text-gray-500 font-medium mb-1">تم التنفيذ</p>
+                    <p class="text-xl md:text-2xl font-bold text-gray-800">{{ completedCount }}</p>
+                </div>
+                <div class="bg-green-50 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full">
+                    <span class="text-green-500 text-xl md:text-2xl">✅</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- الفلترة والبحث -->
-    <div class="container mx-auto px-4 py-6">
+    <div class="container mx-auto px-4 py-4">
         <div class="flex flex-col md:flex-row gap-4 justify-between items-center bg-white p-4 rounded-lg shadow-sm">
             <div class="w-full md:w-1/3 relative">
                 <input v-model="searchQuery" type="text" placeholder="ابحث برقم الحالة أو الاسم..." class="w-full pr-10 pl-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -168,8 +192,8 @@
                 // ============================================================
                 // هام جداً: ضع رابط Google Script الخاص بك هنا بعد النشر
                 // ============================================================
-                googleSheetApiUrl: 'https://script.google.com/macros/s/AKfycbzQtWFYOn3DH7gXrhaP5amhXUcgLAV3TXbnhyT9AfWa2YRQ0CTY4fIZQgQohdAOug8z/exec', 
-                
+                googleSheetApiUrl: 'https://script.google.com/macros/s/AKfycbxy2DDLjTfQnT90GbYMEQOkIJTcal3AybpOYpASWnuRpfkY_EgiSQQKGqH0zaoHUFRw/exec', 
+									
                 loading: false,
                 searchQuery: '',
                 filterBranch: 'all',
@@ -186,8 +210,25 @@
             }
         },
         computed: {
+            completedCount() {
+                return this.cases.filter(item => {
+                    const status = item['حالة التنفيذ'] || item.status || item['Status'] || '';
+                    return status === 'تم' || status === 'تم التنفيذ';
+                }).length;
+            },
+            waitingCount() {
+                return this.cases.filter(item => {
+                    const status = item['حالة التنفيذ'] || item.status || item['Status'] || '';
+                    return status !== 'تم' && status !== 'تم التنفيذ';
+                }).length;
+            },
             filteredCases() {
                 return this.cases.filter(item => {
+                    const status = item['حالة التنفيذ'] || item.status || item['Status'] || '';
+                    if (status === 'تم' || status === 'تم التنفيذ') {
+                        return false;
+                    }
+                    
                     const matchesSearch = item.title.includes(this.searchQuery) || 
                                         item.id.includes(this.searchQuery) ||
                                         item.description.includes(this.searchQuery);
